@@ -4,12 +4,32 @@
 #include "lists.h"
 
 /**
+ * _strlen - function that counts the number of characters in a string
+ *
+ * @str: string
+ *
+ * Return: number of characters in the string
+ */
+
+unsigned int _strlen(const char *str)
+{
+	unsigned int count;
+
+	count = 0;
+
+	while (str[count] != '\0')
+		count++;
+
+	return (count);
+}
+
+/**
  * add_node - function that adds a new node to the beginning of ll
  *
  * @head: address of (pointer to the) first node
  * @str: string to be duplicated
  *
- * Return: 
+ * Return:
  * if successful, the address of the new element
  * if it fails, NULL
  */
@@ -17,7 +37,7 @@
 list_t *add_node(list_t **head, const char *str)
 {
 	list_t *newNode = malloc(sizeof(list_t));
-	
+
 	if (newNode == NULL)
 		return (NULL);
 
@@ -29,7 +49,7 @@ list_t *add_node(list_t **head, const char *str)
 		return (NULL);
 	}
 
-	newNode->len = strlen(str);
+	newNode->len = _strlen(str);
 	newNode->next = *head;
 	*head = newNode;
 	return (newNode);
