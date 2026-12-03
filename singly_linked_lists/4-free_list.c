@@ -12,12 +12,16 @@
 
 void free_list(list_t *head)
 {
-	list_t *temp;
+	list_t *current;
+	list_t *nextNode;
 
-	if (head != NULL)
+	current = head;
+
+	while (current != NULL)
 	{
-		temp = head;
-		head = head->next;
-		free(temp);
+		nextNode = current->next;
+		free(current->str);
+		free(current);
+		current = nextNode;
 	}
 }
