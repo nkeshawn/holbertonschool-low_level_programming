@@ -20,7 +20,13 @@ HEAP SUMMARY
 - `1 frees` → That allocation was subsequently released.
 - `1,024 bytes allocated` → The C standard library most likely allocated a 1,024-byte output buffer internally when the first `printf()` executed. This buffer temporarily manages terminal output.
 
-No errors detected.
+ERROR SUMMARY: 0 errors from 0 contexts
+
+## heap_example.c
+HEAP SUMMARY
+
+**1. In use at exit: 0 bytes in 0 blocks**
+
 
 In all four runs, the 1,024-byte block in the heap totals is not part of your code. It is almost certainly the stdio output buffer allocated by the first printf, which is why even stack_example shows "1 allocs".
 
