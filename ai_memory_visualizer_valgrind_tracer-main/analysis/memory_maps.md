@@ -1,3 +1,9 @@
+# TO DO
+* Review the AI-generated explanations carefully and do not assume they are correct.
+* Include at least one documented example where:
+    * The AI explanation was incorrect, incomplete, or misleading.
+    * You explain why it was wrong and how you corrected it.
+
 Addresses are illustrative, and I(Claude) assume 64-bit Linux, 4-byte int, 8-byte pointers and a downward-growing stack.
 
 ## Memory map: stack_example
