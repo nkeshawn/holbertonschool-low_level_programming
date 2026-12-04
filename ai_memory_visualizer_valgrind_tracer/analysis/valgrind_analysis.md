@@ -1,10 +1,26 @@
-
+Below are the general errors reported by Valgrind:
 | Program | Errors | Classification | Leak status |
 |---|---:|---|---|
+| `stack_example` | 0 | No misuse detected | None |
+| `heap_example` | 0 | No invalid memory accesses | 6 B definitely lost in 1 block (orphaned inner allocation) |
 | `aliasing_example` | 3 | Use-after-free (2 reads, 1 write) through a dangling alias | None |
 | `crash_example` | 1 | NULL pointer dereference (write) | None (1,024 B still reachable, not necessarily a bug) |
-| `heap_example` | 0 | No invalid memory accesses | 6 B definitely lost in 1 block (orphaned inner allocation) |
-| `stack_example` | 0 | No misuse detected | None |
+
+## stack_example.c
+HEAP SUMMARY
+
+**1. In use at exit: 0 bytes in 0 blocks**
+
+- `0 bytes` → No heap memory remained allocated when the program finished.
+- `0 blocks` → No outstanding heap allocations remained.
+
+**2. Total heap usage: 1 allocs, 1 frees, 1,024 bytes allocated**
+
+- `1 allocs` → One heap allocation occurred during execution.
+- `1 frees` → That allocation was subsequently released.
+- `1,024 bytes allocated` → The C standard library most likely allocated a 1,024-byte output buffer internally when the first `printf()` executed. This buffer temporarily manages terminal output.
+
+No errors detected.
 
 In all four runs, the 1,024-byte block in the heap totals is not part of your code. It is almost certainly the stdio output buffer allocated by the first printf, which is why even stack_example shows "1 allocs".
 
