@@ -45,6 +45,25 @@ depth < max_depth is false at depth 3, so recursion stops. Then:
 
 The same three actions repeat for depths 2, 1 and 0. After walk_stack #0 returns, main returns 0.
 
+### Lifetime summary
+| Object | Storage | Born | Dies |
+|---|---|---|---|
+| String literals | Static (`.rodata`) | Program start | Program end |
+| `marker` (depth d) | Stack | Entry to `walk_stack()` #d | Return from `walk_stack()` #d |
+| `depth`, `max_depth` (depth d) | Stack | Same | Same |
+| `local_int`, `local_buf`, `p_local` | Stack | Each of 8 `dump_frame()` calls | That call's return |
+
+walk_stack frames are born in the order 0, 1, 2, 3 and die in the order 3, 2, 1, 0. That last-in, first-out order is the stack discipline.
+
+### Pointer and alias log
+| Pointer | Value | Points to | Valid? |
+|---|---|---|---|
+| `p_local` (any call) | `&local_int` of that call | `local_int` in the same frame | Yes, until that `dump_frame()` returns |
+| `&marker` (printed) | `0x7ffc0fdc`, `0x7ffc0fac`, `0x7ffc0f7c`, `0x7ffc0f4c` | Each depth's `marker` | Yes, only while the corresponding `walk_stack()` call is active |
+| `(void *)local_buf` | `0x7ffc0f88`, `0x7ffc0f58`, `0x7ffc0f28`, `0x7ffc0ef8` | Array decays to a pointer to element 0 | Yes, until that `dump_frame()` returns |
+
+No pointer outlives its frame, so nothing dangles.
+
 ## Memory map: heap_example
 Struct layout
 Person is 16 bytes. The 8-byte name pointer sits at offset 0, the 4-byte age at offset 8, and 4 bytes of tail padding fill offsets 12 to 15 so the struct size is a multiple of the pointer alignment.
@@ -94,6 +113,26 @@ A frame is pushed with p = 0x6b0, and free(p) releases A1 only. This is the deli
 Step 15: return 0
 main's frame is popped. A2 stays allocated until the process exits.
 
+### Lifetime summary
+| Object | Storage | Born | Dies |
+|---|---|---|---|
+| `alice`, `bob` | Stack (`main`) | Step 1 | Step 15 |
+| Locals of `person_new()` (each call) | Stack | Steps 3, 9 | On return |
+| `"Alice"`, `"Bob"` literals | Static (`.rodata`) | Program start | Program end |
+| A1 `Person` (16 B) | Heap | Step 4 | Step 14 |
+| A2 `"Alice"` (6 B) | Heap | Step 6 | **Never freed (leaked)** |
+| B1 `Person` (16 B) | Heap | Step 9 | Step 13 |
+| B2 `"Bob"` (4 B) | Heap | Step 9 | Step 12 |
+
+### Pointer log
+| After step | `alice` | `bob` | A1.name | B1.name | Reachable heap |
+|---|---|---|---|---|---|
+| 8 | `0x6b0` | `NULL` | `0x6d0` | n/a | A1, A2 |
+| 9 | `0x6b0` | `0x6f0` | `0x6d0` | `0x710` | A1, A2, B1, B2 |
+| 12 | `0x6b0` | `0x6f0` | `0x6d0` | `0x710` (dangling) | A1, A2, B1 |
+| 13 | `0x6b0` | `0x6f0` (dangling) | `0x6d0` | n/a | A1, A2 |
+| 14 | `0x6b0` (dangling) | `0x6f0` (dangling) | n/a | n/a | **None; A2 orphaned** |
+
 ## Memory map: aliasing_example
 Step 1: main starts
 The stack holds one frame for main with three uninitialized slots: n at the highest address, then b, then a at the lowest. The heap is empty.
@@ -140,6 +179,22 @@ Bug 3: use-after-free read at offset 12 again.
 Step 15: return 0
 main's frame is popped and n, a and b end their lifetimes. H1 was freed, so nothing leaks, but the program is still undefined because of steps 12 to 14.
 
+## Lifetime summary
+| Object | Storage | Born | Dies |
+|---|---|---|---|
+| `a`, `b`, `n` (`main`) | Stack | Step 1 | Step 15 |
+| `n`, `i`, `arr` (`make_numbers()`) | Stack | Step 4 | Step 7 |
+| H1 (20 B) | Heap | Step 5 | Step 10 (`free()`) |
+
+### Pointer log
+| After step | `a` | `b` | `arr` | H1 state | Valid to dereference? |
+|---|---|---|---|---|---|
+| 4 | `NULL` | `NULL` | `NULL` | None | N/A |
+| 5 | `NULL` | `NULL` | `0x5a0` | Allocated, uninitialised | `arr` yes |
+| 7 | `0x5a0` | `NULL` | Dead | Live | `a` yes |
+| 8 | `0x5a0` | `0x5a0` | Dead | Live, aliased | Both yes |
+| 10 | `0x5a0` | `0x5a0` | Dead | **Freed** | **Neither** |
+
 ## Memory map: crash_example
 Step 1: main starts
 main's frame has two uninitialized slots, n and nums. The heap is empty.
@@ -164,3 +219,18 @@ Bug: NULL pointer dereference. This is a 4-byte write to address 0x0. That page 
 
 Steps 8 to 10: never executed
 The later printf, free(nums) and return 0 are not reached. No cleanup runs.
+
+### Lifetime summary
+| Object | Storage | Born | Dies |
+|---|---|---|---|
+| `n`, `nums` (`main`) | Stack | Step 1 | Step 7 (process killed) |
+| `n`, `i`, `arr` (`allocate_numbers()`) | Stack | Step 4 | Step 6 |
+| Heap block | None | Never allocated | N/A |
+
+### Pointer log
+| After step | `nums` | `arr` | Heap state | Valid to dereference? |
+|---|---|---|---|---|
+| 2 | `NULL` | n/a | Empty | No |
+| 4 | `NULL` | `NULL` | Empty | N/A |
+| 6 | `NULL` | Dead | Empty | **No** |
+| 7 | `NULL` | Dead | Empty | **Fault here** |
