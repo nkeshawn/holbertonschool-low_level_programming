@@ -2,7 +2,7 @@
 
 /**
 * find_root - function that finds the sqrt of a number
-* 
+*
 * @n: number to be find the square root of
 * @x: current guess
 *
@@ -13,7 +13,7 @@
 
 int find_root(int n, int x)
 {
-if (x * x == n)
+	if (x * x == n)
 	{
 		return (x);
 	}
@@ -23,7 +23,7 @@ if (x * x == n)
 		return (-1);
 	}
 
-	return (find_root(n, x+1));
+	return (find_root(n, x + 1));
 }
 
 /**
@@ -40,6 +40,6 @@ int _sqrt_recursion(int n)
 {
 	if (n < 0)
 		return (-1);
-	
-	return(find_root(n, 0));
+
+	return (find_root(n, 0));
 }
