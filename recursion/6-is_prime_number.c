@@ -12,12 +12,12 @@
 */
 
 int find_prime(int n, int x)
-{	
+{
 	if (n == x)
 	{
 		return (1);
 	}
-	
+
 	if (n % x == 0)
 	{
 		return (0);
