@@ -3,3 +3,4 @@
 2. 2-add_dnodeint: function that adds a new node at the beginning of a dlistint_t list
 3. 3-add_dnodeint_end: function that adds a new node at the end of a dlistint_t list
 4. 4-free_dlistint: function that frees a dlistint_t list
+5. 5-get_dnodeint: function that returns the nth node of a dlistint_t linked list
