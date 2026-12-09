@@ -10,16 +10,16 @@
 
 size_t print_dlistint(const dlistint_t *h)
 {
-    int index;
+	int index;
 
-    index = 0;
+	index = 0;
 
-    while (h != NULL)
-    {
-        printf("%d\n", h -> n);
-        h = h -> next;
-        index++;
-    }
+	while (h != NULL)
+	{
+		printf("%d\n", h->n);
+		h = h->next;
+		index++;
+	}
 
-    return (index);
+	return (index);
 }
