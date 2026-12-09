@@ -3,7 +3,7 @@
 /**
 * free_dlistint - function that frees a ll
 *
-* @h: doubly linked list of integers
+* @head: pointer to the first node of doubly ll
 *
 * Return: always nothing
 */
