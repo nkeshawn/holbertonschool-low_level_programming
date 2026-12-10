@@ -24,7 +24,12 @@ hash_table_t *hash_table_create(unsigned long int size)
 
 	table->size = size;
 
-	table->array = malloc(sizeof(hash_node_t) * size);
+	/**
+	* hash_node_t * not the same as hash_node_t
+	* when using malloc, need to initialise all elements to NULL
+	* can try using calloc
+	*/
+	table->array = malloc(sizeof(hash_node_t *) * size);
 	if (table->array == NULL)
 	{
 		free(table);
