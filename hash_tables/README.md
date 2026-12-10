@@ -1,0 +1,1 @@
+0. 0-hash_table_create: function that creates a hash table
